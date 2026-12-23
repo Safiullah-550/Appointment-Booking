@@ -1,0 +1,409 @@
+
+
+/* ---------- 1) COLORS AND FONTS ---------- */
+:root {
+  --ink: #14302f;      /* body text */
+  --teal: #0f4c4a;     /* headings, header, chat header */
+  --mist: #eaf3f1;     /* light mint background */
+  --paper: #fbfdfc;    /* page background */
+  --amber: #f2a93b;    /* buttons and patient bubbles */
+  --line: #cfe0dc;     /* thin divider lines */
+  --muted: #3f5b59;    /* softer text */
+  --head: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- 2) SHARED LOOK ---------- */
+
+/* Reset and page basics */
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+h1, h2 { font-family: var(--head); color: var(--teal); }
+
+/* HEADER: clinic name on the left, links on the right */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.brand {
+  font-family: var(--head);
+  font-weight: 700;
+  color: var(--teal);
+  text-decoration: none;
+}
+.site-header nav { display: flex; }
+.site-header nav a { text-decoration: none; font-weight: 500; }
+.site-header nav a:hover { text-decoration: underline; }
+
+/* HERO: headline on one side, demo chat on the other */
+.hero {
+  display: grid;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.hero h1 { line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 20px; }
+.hero-text > p { max-width: 46ch; color: var(--muted); }
+.hero-text .note { margin-top: 14px; font-size: 0.95rem; }
+
+/* BOOK BUTTON: amber button in the hero */
+.btn {
+  margin-top: 28px;
+  padding: 14px 26px;
+  font: 600 1rem var(--body);
+  color: var(--ink);
+  background: var(--amber);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(0.94); }
+
+/* DEMO CHAT: dark teal panel with sample bubbles (decoration only) */
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  font: inherit;
+  background: var(--teal);
+  border: 0;
+  cursor: pointer;
+}
+.bubble {
+  display: block;
+  padding: 12px 16px;
+  line-height: 1.45;
+  border-radius: 18px;
+  opacity: 0;
+  animation: pop 0.45s ease forwards;
+}
+.bubble.in  { align-self: flex-end;   background: var(--amber); color: var(--ink); border-bottom-right-radius: 6px; }
+.bubble.out { align-self: flex-start; background: #fff;         color: var(--ink); border-bottom-left-radius: 6px; }
+.demo .bubble:nth-child(1) { animation-delay: 0.3s; }
+.demo .bubble:nth-child(2) { animation-delay: 1.1s; }
+.demo .bubble:nth-child(3) { animation-delay: 1.9s; }
+.demo .bubble:nth-child(4) { animation-delay: 2.7s; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* SECTIONS: services, hours, footer */
+.block { max-width: 1100px; margin: 0 auto; }
+.block h2 { margin-bottom: 28px; }
+.band { background: var(--mist); }
+.band.dark { background: var(--teal); color: #fff; }
+.band.dark h2 { color: #fff; }
+.band .block > p { margin-top: 20px; max-width: 56ch; }
+
+/* SERVICES LIST: thin line above every service */
+.services { list-style: none; padding: 0; display: grid; }
+.services li { padding: 20px 0; border-top: 1px solid var(--line); }
+.services strong { display: block; font-family: var(--head); font-size: 1.2rem; color: var(--teal); }
+.services span { color: var(--muted); }
+
+/* CLINIC HOURS: day on the left, time on the right */
+.hours { max-width: 520px; }
+.hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hours dt { font-weight: 600; }
+
+/* ---------- 3) CHAT LOOK ---------- */
+
+/* CHAT BUTTON: round amber button, bottom-right corner */
+.chat-fab {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--amber);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(15, 76, 74, 0.35);
+  cursor: pointer;
+  z-index: 20;
+}
+
+/* CHAT WINDOW: the floating panel that opens */
+.chat {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(15, 76, 74, 0.3);
+  overflow: hidden;
+  z-index: 30;
+}
+.chat[hidden] { display: none; }
+
+/* CHAT HEADER: teal bar with title and Close button */
+.chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  color: #fff;
+  background: var(--teal);
+}
+.chat-head strong { display: block; font-family: var(--head); font-size: 1.1rem; }
+.chat-head span { font-size: 0.85rem; opacity: 0.85; }
+.chat-head button {
+  padding: 6px 12px;
+  font: 500 0.9rem var(--body);
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* CHAT MESSAGES AREA: scrolls when the conversation gets long */
+.chat-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+
+/* MESSAGE BUBBLE: base style for every message */
+.msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  font-size: 0.97rem;
+  line-height: 1.5;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* ASSISTANT MESSAGE: mint bubble on the left */
+.msg.bot {
+  align-self: flex-start;
+  color: var(--ink);
+  background: var(--mist);
+  border-bottom-left-radius: 5px;
+}
+
+/* PATIENT MESSAGE: teal bubble on the right */
+.msg.user {
+  align-self: flex-end;
+  color: #fff;
+  background: var(--teal);
+  border-bottom-right-radius: 5px;
+}
+
+/* TYPING DOTS: three blinking dots while the assistant replies */
+.msg.typing { display: flex; gap: 5px; padding: 14px; }
+.msg.typing i {
+  width: 7px;
+  height: 7px;
+  background: var(--teal);
+  border-radius: 50%;
+  opacity: 0.35;
+  animation: blink 1s infinite;
+}
+.msg.typing i:nth-child(2) { animation-delay: 0.15s; }
+.msg.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 50% { opacity: 1; } }
+
+/* CHAT INPUT ROW: text box and Send button */
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font: 1rem var(--body);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.chat-form button {
+  padding: 0 18px;
+  font: 600 0.95rem var(--body);
+  color: var(--ink);
+  background: var(--amber);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.chat-form button:disabled { opacity: 0.5; cursor: wait; }
+
+/* =========================================================
+   4) LAPTOP (1025px and wider)
+   ========================================================= */
+@media (min-width: 1025px) {
+  .site-header { padding: 20px 24px; }
+  .brand { font-size: 1.4rem; }
+  .site-header nav { gap: 24px; }
+
+  .hero { grid-template-columns: 1.05fr 0.95fr; gap: 48px; padding: 40px 24px 80px; }
+  .hero h1 { font-size: 3.7rem; }
+  .demo { padding: 28px; border-radius: 28px; }
+  .bubble { max-width: 86%; font-size: 0.98rem; }
+
+  .block { padding: 72px 24px; }
+  .block h2 { font-size: 2rem; }
+  .services { grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
+
+  /* chat button and window */
+  .chat-fab { right: 20px; bottom: 20px; width: 60px; height: 60px; }
+  .chat {
+    right: 20px;
+    bottom: 92px;
+    width: 380px;
+    height: 560px;
+    max-height: calc(100vh - 120px);
+    max-height: calc(100dvh - 120px);
+  }
+}
+
+/* =========================================================
+   5) TABLET (561px to 1024px)
+   ========================================================= */
+@media (min-width: 561px) and (max-width: 1024px) {
+  .site-header { padding: 20px 32px; }
+  .brand { font-size: 1.4rem; }
+  .site-header nav { gap: 22px; }
+
+  .hero { grid-template-columns: 1fr; gap: 36px; padding: 32px 32px 64px; }
+  .hero h1 { font-size: 3rem; }
+  .demo { width: 100%; max-width: 620px; padding: 28px; border-radius: 28px; }
+  .bubble { max-width: 80%; font-size: 1rem; }
+
+  .block { padding: 60px 32px; }
+  .block h2 { font-size: 1.9rem; }
+  .services { grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
+
+  /* chat button and window */
+  .chat-fab { right: 24px; bottom: 24px; width: 60px; height: 60px; }
+  .chat {
+    right: 24px;
+    bottom: 100px;
+    width: 400px;
+    height: 600px;
+    max-height: calc(100vh - 130px);
+    max-height: calc(100dvh - 130px);
+  }
+  .chat-form input, .chat-form button { min-height: 44px; }
+}
+
+/* =========================================================
+   6) MOBILE (560px and smaller)
+   ========================================================= */
+@media (max-width: 560px) {
+
+  /* NAVBAR: three-line button on the right, links open below it.
+     Made only with CSS: tap the button to open, tap anywhere else to close. */
+  .site-header { position: relative; padding: 12px 20px; }
+  .brand { font-size: 1.2rem; }
+  .site-header nav { display: block; cursor: pointer; }
+
+  /* NAVBAR BUTTON: the three lines (drawn with CSS) */
+  .site-header nav::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: #fff;
+    background-image:
+      linear-gradient(var(--teal), var(--teal)),
+      linear-gradient(var(--teal), var(--teal)),
+      linear-gradient(var(--teal), var(--teal));
+    background-repeat: no-repeat;
+    background-size: 22px 2px;
+    background-position: center 13px, center 20px, center 27px;
+  }
+  .site-header nav:hover::before,
+  .site-header nav:focus-within::before { background-color: var(--mist); }
+
+  /* NAVBAR LINKS: hidden until the button is tapped */
+  .site-header nav a {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    height: 54px;
+    padding: 0 20px;
+    font-size: 1rem;
+    line-height: 52px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    z-index: 15;
+  }
+  .site-header nav a:nth-child(1) { top: 100%; border-top: 1px solid var(--line); }
+  .site-header nav a:nth-child(2) { top: calc(100% + 54px); }
+  .site-header nav a:nth-child(3) { top: calc(100% + 108px); box-shadow: 0 12px 24px rgba(15, 76, 74, 0.12); }
+  .site-header nav:hover a,
+  .site-header nav:focus-within a { display: block; }
+
+  .hero { grid-template-columns: 1fr; gap: 28px; padding: 24px 20px 48px; }
+  .hero h1 { font-size: 2.2rem; }
+  .btn { width: 100%; }
+  .demo { padding: 20px; border-radius: 22px; }
+  .bubble { max-width: 92%; font-size: 0.95rem; }
+
+  .block { padding: 44px 20px; }
+  .block h2 { font-size: 1.6rem; margin-bottom: 20px; }
+  .services { grid-template-columns: 1fr; }
+
+  /* chat button */
+  .chat-fab {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+  }
+  /* chat window: full screen on phones */
+  .chat {
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .chat-head { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .chat-form { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .chat-form input, .chat-form button { min-height: 44px; }
+}
+
+/* =========================================================
+   7) REDUCED MOTION (for people who turn animations off)
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bubble { opacity: 1; animation: none; }
+  .msg.typing i { animation: none; opacity: 0.6; }
+}
